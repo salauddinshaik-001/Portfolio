@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mohammed Salauddin: 3D portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0b2b;--ink:#f1efff;--mint:#5cf2c8}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:1rem/1.6 Figtree,system-ui,sans-serif}
+canvas{position:fixed;top:0;left:0;z-index:0}
+section{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:2rem 8vw 12vh;text-shadow:0 2px 12px #0d0b2b,0 0 4px #0d0b2b}
+h1,h2{font-family:Unbounded,system-ui,sans-serif;line-height:1.15;margin-bottom:.8rem}
+h1{font-size:clamp(2rem,8vw,4.5rem)}h2{font-size:clamp(1.5rem,5vw,2.6rem)}
+p{max-width:32rem}a{color:var(--mint);font-weight:600;margin-right:1rem}
+</style></head><body>
+<section><h1>Mohammed Salauddin</h1><p>Final-year AI &amp; ML student who builds web interfaces for AI tools. Open to UI/UX and front-end internships.</p><p>Scroll to fly through my work.</p></section>
+<section><h2>Policy Q&amp;A Chatbot</h2><p>Ask questions about policy PDFs and get answers in a web interface. Flask, FAISS, Gemini, HTML/CSS/JS.</p><p><a href="https://github.com/salauddinshaik-001/policy-qa-chatbot">View code</a></p></section>
+<section><h2>AI Lab Assistant</h2><p>A chat app that guides students through lab tasks and troubleshooting. Streamlit, LangChain, Groq.</p></section>
+<section><h2>Cardio Xplain</h2><p>Ongoing capstone that predicts heart ejection fraction from ECG images and clinical data. PyTorch.</p></section>
+<section><h2>Let’s talk</h2><p>HTML, CSS, JavaScript (foundational), Python, Flask, Streamlit, Git.</p><p><a href="mailto:salauddinshaik.t@gmail.com">Email me</a><a href="https://linkedin.com/in/salauddin-shaik-ts">LinkedIn</a><a href="https://github.com/salauddinshaik-001">GitHub</a></p></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if(window.THREE)try{
+const T=THREE,R=new T.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
+const S=new T.Scene(),C=new T.PerspectiveCamera(60,1,.1,200);
+S.background=new T.Color(0x0d0b2b);S.fog=new T.Fog(0x0d0b2b,8,32);
+S.add(new T.HemisphereLight(0xbfc4ff,0x24104a,.8));
+const L=new T.PointLight(0xffffff,1.1,30);S.add(L);
+const mat=c=>new T.MeshStandardMaterial({color:c,metalness:.45,roughness:.25,flatShading:true});
+const mesh=(g,c,p)=>{const m=new T.Mesh(g,mat(c));p.add(m);return m};
+const G=20,st=[0,1,2,3,4].map(i=>{const g=new T.Group();g.position.z=-i*G;S.add(g);return g});
+// hero: knot
+mesh(new T.TorusKnotGeometry(1.4,.42,160,24),0x7b6cff,st[0]);
+// chatbot: message bubbles
+[[-.6,1.1,2.4,0x5cf2c8],[.6,0,2.4,0xff6fae],[-.4,-1.1,2,0x7b6cff]].forEach(([x,y,w,c])=>{
+const b=mesh(new T.BoxGeometry(w,.8,.35),c,st[1]);b.position.set(x,y,0)});
+// lab assistant: atom
+mesh(new T.IcosahedronGeometry(.8,0),0xffc857,st[2]);
+[0,1,2].forEach(i=>{const r=mesh(new T.TorusGeometry(2,.05,8,90),0x5cf2c8,st[2]);r.rotation.set(i*1.05,i*.6,0)});
+// cardio: ECG trace
+const beat=[0,0,.2,0,-.3,1.8,-.9,0,0,.45,0,0],pts=[];
+for(let k=0;k<2;k++)beat.forEach((y,i)=>pts.push(new T.Vector3((k*12+i)*.2-2.3,y,0)));
+mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,false,'catmullrom',.1),300,.07,8),0xff6fae,st[3]);
+// contact: sphere of cubes
+const cube=new T.BoxGeometry(.18,.18,.18);
+for(let i=0;i<120;i++){const a=Math.acos(1-2*(i+.5)/120),b=i*2.4;const m=mesh(cube,i%2?0x5cf2c8:0x7b6cff,st[4]);m.position.setFromSphericalCoords(2,a,b);m.lookAt(0,0,0)}
+// star tunnel
+const v=[];for(let i=0;i<2200;i++){const a=Math.random()*6.283,r=4+Math.random()*10;v.push(Math.cos(a)*r,Math.sin(a)*r,15-Math.random()*115)}
+const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(v,3));
+const stars=new T.Points(sg,new T.PointsMaterial({color:0xcfd0ff,size:.07}));S.add(stars);
+let mx=0,my=0,cur=0,base=8,lift=1.4;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();const tall=C.aspect<1;base=tall?11:8;lift=tall?2:1}
+addEventListener('resize',size);size();
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function loop(ms){
+const t=calm?0:(ms||0)/1000,max=document.body.scrollHeight-innerHeight;
+cur+=((max>0?scrollY/max:0)*4-cur)*(calm?1:.07);
+C.position.set(mx*2,-my*1.5,base-cur*G);C.lookAt(0,-lift,-cur*G);
+L.position.set(3,3,C.position.z-2);
+st.forEach((g,i)=>{g.position.y=Math.sin(t+i)*.2;
+if(i===1||i===3)g.rotation.y=Math.sin(t*.7)*.5;else{g.rotation.y=t*.4;g.rotation.x=t*.15}});
+stars.rotation.z=t*.02;
+R.render(S,C);requestAnimationFrame(loop)})();
+}catch(e){console.error(e)}
+</script></body></html>
